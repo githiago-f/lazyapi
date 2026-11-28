@@ -7,8 +7,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
-	"github.com/githiago-f/lazyapi/internal/runner"
-	"github.com/githiago-f/lazyapi/internal/script"
+	"github.com/githiago-f/lazyapi/v2/internal/runner"
+	"github.com/githiago-f/lazyapi/v2/internal/script"
 )
 
 func press(s string) tea.KeyPressMsg {

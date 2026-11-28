@@ -16,8 +16,8 @@ import (
 	"unicode"
 
 	"github.com/getkin/kin-openapi/openapi3"
-	"github.com/githiago-f/lazyapi/internal/model"
-	"github.com/githiago-f/lazyapi/internal/store"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/store"
 )
 
 // KV is an ordered name/value pair (headers, query, form fields).

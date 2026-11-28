@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/githiago-f/lazyapi/internal/store"
+	"github.com/githiago-f/lazyapi/v2/internal/store"
 )
 
 func TestShellSplit(t *testing.T) {

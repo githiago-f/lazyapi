@@ -13,7 +13,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/githiago-f/lazyapi/internal/permit"
+	"github.com/githiago-f/lazyapi/v2/internal/permit"
 )
 
 // ProtocolVersions are the MCP revisions this server speaks, newest first.

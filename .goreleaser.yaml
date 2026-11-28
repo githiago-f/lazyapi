@@ -11,7 +11,7 @@ builds:
     main: ./cmd/lazyapi
     binary: lazyapi
     ldflags:
-      - -s -w -X github.com/githiago-f/lazyapi/internal/cli.Version={{.Version}}
+      - -s -w -X github.com/githiago-f/lazyapi/v2/internal/cli.Version={{.Version}}
 
     goos:
       - linux

@@ -9,9 +9,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/githiago-f/lazyapi/internal/model"
-	"github.com/githiago-f/lazyapi/internal/project"
-	"github.com/githiago-f/lazyapi/internal/workspace"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/project"
+	"github.com/githiago-f/lazyapi/v2/internal/workspace"
 )
 
 // Extras are side outputs of an import besides operations.

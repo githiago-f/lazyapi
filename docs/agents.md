@@ -4,7 +4,7 @@ LazyAPI gives agents the same loop a developer uses in Postman: read the API, se
 
 ## Install for your agent
 
-The fastest setup is a package: skills that teach the agent the workflow, plus the MCP server. Install the binary first (`go install github.com/githiago-f/lazyapi/cmd/lazyapi@latest`, or a [release](https://github.com/githiago-f/lazyapi/releases)).
+The fastest setup is a package: skills that teach the agent the workflow, plus the MCP server. Install the binary first (`go install github.com/githiago-f/lazyapi/v2/cmd/lazyapi@latest`, or a [release](https://github.com/githiago-f/lazyapi/releases)).
 
 | Agent | Install |
 |-------|---------|

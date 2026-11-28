@@ -12,7 +12,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/githiago-f/lazyapi/internal/mock"
+	"github.com/githiago-f/lazyapi/v2/internal/mock"
 )
 
 const mockUsage = `usage: lazyapi mock <spec.yml> [--port 4010] [--host 127.0.0.1] [--no-validate] [--quiet]

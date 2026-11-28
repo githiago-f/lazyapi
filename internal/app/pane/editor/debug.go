@@ -2,7 +2,7 @@ package editor
 
 import (
 	tea "charm.land/bubbletea/v2"
-	"github.com/githiago-f/lazyapi/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
 )
 
 func DebugRenderPane(width, height int) string {

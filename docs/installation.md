@@ -5,7 +5,7 @@
 Requires Go 1.26 or later.
 
 ```bash
-go install github.com/githiago-f/lazyapi/cmd/lazyapi@latest
+go install github.com/githiago-f/lazyapi/v2/cmd/lazyapi@latest
 ```
 
 ## Build from source

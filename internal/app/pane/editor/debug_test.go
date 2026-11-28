@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/charmbracelet/x/ansi"
-	"github.com/githiago-f/lazyapi/internal/components"
+	"github.com/githiago-f/lazyapi/v2/internal/components"
 )
 
 func visible(s string) string {

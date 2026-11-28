@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/githiago-f/lazyapi/internal/fake"
+	"github.com/githiago-f/lazyapi/v2/internal/fake"
 )
 
 // Every built-in has a faker.* method declared in lazyapi.d.ts and working

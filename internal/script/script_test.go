@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/githiago-f/lazyapi/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
 )
 
 func okResponse(body string) *Response {

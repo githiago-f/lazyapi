@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/githiago-f/lazyapi/internal/importer"
-	"github.com/githiago-f/lazyapi/internal/store"
+	"github.com/githiago-f/lazyapi/v2/internal/importer"
+	"github.com/githiago-f/lazyapi/v2/internal/store"
 )
 
 const collection = `{

@@ -66,7 +66,7 @@ const tabs = ["Body", "Headers", "Checks", "Timeline"]
 const current = computed(() => ops[sel.value])
 const response = computed(() => (sent.value === sel.value ? ops[sel.value] : null))
 
-const install = "go install github.com/githiago-f/lazyapi/cmd/lazyapi@latest"
+const install = "go install github.com/githiago-f/lazyapi/v2/cmd/lazyapi@latest"
 const copied = ref(false)
 
 function copy() {

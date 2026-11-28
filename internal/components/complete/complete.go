@@ -9,7 +9,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/githiago-f/lazyapi/internal/fake"
+	"github.com/githiago-f/lazyapi/v2/internal/fake"
 )
 
 // Item is one completion.

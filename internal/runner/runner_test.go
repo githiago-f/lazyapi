@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/githiago-f/lazyapi/internal/store"
+	"github.com/githiago-f/lazyapi/v2/internal/store"
 )
 
 func TestRun_ParallelKeepsSpecOrder(t *testing.T) {

@@ -12,12 +12,12 @@ import (
 	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
-	"github.com/githiago-f/lazyapi/internal/jq"
-	"github.com/githiago-f/lazyapi/internal/model"
-	"github.com/githiago-f/lazyapi/internal/report"
-	"github.com/githiago-f/lazyapi/internal/runner"
-	"github.com/githiago-f/lazyapi/internal/script"
-	"github.com/githiago-f/lazyapi/internal/store"
+	"github.com/githiago-f/lazyapi/v2/internal/jq"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/report"
+	"github.com/githiago-f/lazyapi/v2/internal/runner"
+	"github.com/githiago-f/lazyapi/v2/internal/script"
+	"github.com/githiago-f/lazyapi/v2/internal/store"
 )
 
 const sendUsage = `usage: lazyapi send request <spec.yml> (<path> <method> | --op <operationId>) [flags]

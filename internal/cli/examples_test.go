@@ -4,8 +4,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/githiago-f/lazyapi/internal/mock"
-	"github.com/githiago-f/lazyapi/internal/store"
+	"github.com/githiago-f/lazyapi/v2/internal/mock"
+	"github.com/githiago-f/lazyapi/v2/internal/store"
 )
 
 // TestExamplesPassAgainstMock keeps examples/ runnable: every operation and

@@ -6,7 +6,7 @@ import (
 	"os"
 	"text/tabwriter"
 
-	"github.com/githiago-f/lazyapi/internal/fake"
+	"github.com/githiago-f/lazyapi/v2/internal/fake"
 )
 
 // ListFake prints the built-in dynamic variables ({{$name}}) with an

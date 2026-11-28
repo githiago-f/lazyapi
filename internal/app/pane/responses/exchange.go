@@ -5,12 +5,12 @@ import (
 	"path/filepath"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/githiago-f/lazyapi/internal/env"
-	"github.com/githiago-f/lazyapi/internal/model"
-	"github.com/githiago-f/lazyapi/internal/oauth"
-	"github.com/githiago-f/lazyapi/internal/runner"
-	"github.com/githiago-f/lazyapi/internal/script"
-	"github.com/githiago-f/lazyapi/internal/store"
+	"github.com/githiago-f/lazyapi/v2/internal/env"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/oauth"
+	"github.com/githiago-f/lazyapi/v2/internal/runner"
+	"github.com/githiago-f/lazyapi/v2/internal/script"
+	"github.com/githiago-f/lazyapi/v2/internal/store"
 )
 
 // Source identifies which view asked for a request.

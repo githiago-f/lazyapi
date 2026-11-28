@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/githiago-f/lazyapi/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
 )
 
 // copyFixture copies a testdata spec into a temp dir so it can be mutated.

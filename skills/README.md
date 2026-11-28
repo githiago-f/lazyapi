@@ -14,7 +14,7 @@ The skills follow the [Agent Skills](https://agentskills.io) format (`SKILL.md` 
 ## 1. Install the binary
 
 ```bash
-go install github.com/githiago-f/lazyapi/cmd/lazyapi@latest
+go install github.com/githiago-f/lazyapi/v2/cmd/lazyapi@latest
 ```
 
 or download a release from https://github.com/githiago-f/lazyapi/releases and put `lazyapi` on your `PATH`.

@@ -7,8 +7,8 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/githiago-f/lazyapi/internal/config"
-	"github.com/githiago-f/lazyapi/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/config"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
 )
 
 type SaveTagsMsg struct {

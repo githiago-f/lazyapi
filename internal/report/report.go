@@ -10,7 +10,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/githiago-f/lazyapi/internal/runner"
+	"github.com/githiago-f/lazyapi/v2/internal/runner"
 )
 
 // Formats accepted by --output.

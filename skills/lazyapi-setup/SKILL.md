@@ -21,7 +21,7 @@ Pick the first that works:
 
 ```bash
 # Go 1.26+ (any OS)
-go install github.com/githiago-f/lazyapi/cmd/lazyapi@latest
+go install github.com/githiago-f/lazyapi/v2/cmd/lazyapi@latest
 
 # Release binary (Linux/macOS; GitHub CLI)
 gh release download --repo githiago-f/lazyapi --pattern "lazyapi_*_$(uname -s | tr A-Z a-z)_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" -O - | tar -xz lazyapi

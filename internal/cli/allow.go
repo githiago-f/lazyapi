@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/githiago-f/lazyapi/internal/permit"
+	"github.com/githiago-f/lazyapi/v2/internal/permit"
 )
 
 const allowUsage = `usage: lazyapi allow <origin> [--writes]   remember an origin for the MCP server

@@ -13,7 +13,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/githiago-f/lazyapi/internal/store"
+	"github.com/githiago-f/lazyapi/v2/internal/store"
 )
 
 const apiSpec = `openapi: 3.0.0

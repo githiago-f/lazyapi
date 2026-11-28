@@ -6,7 +6,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
-	"github.com/githiago-f/lazyapi/internal/components/complete"
+	"github.com/githiago-f/lazyapi/v2/internal/components/complete"
 )
 
 func typeIn(c CodeEditor, keys ...any) CodeEditor {

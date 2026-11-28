@@ -7,9 +7,9 @@ import (
 	"os/signal"
 	"slices"
 
-	"github.com/githiago-f/lazyapi/internal/mcp"
-	"github.com/githiago-f/lazyapi/internal/permit"
-	"github.com/githiago-f/lazyapi/internal/store"
+	"github.com/githiago-f/lazyapi/v2/internal/mcp"
+	"github.com/githiago-f/lazyapi/v2/internal/permit"
+	"github.com/githiago-f/lazyapi/v2/internal/store"
 )
 
 // Version is reported to MCP clients; overridden at build time.

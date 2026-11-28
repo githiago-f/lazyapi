@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/githiago-f/lazyapi/internal/workspace"
+	"github.com/githiago-f/lazyapi/v2/internal/workspace"
 )
 
 // TokenFile is the token store, inside the workspace's .local/ directory.

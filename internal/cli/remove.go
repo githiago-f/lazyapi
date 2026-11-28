@@ -5,8 +5,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/githiago-f/lazyapi/internal/model"
-	"github.com/githiago-f/lazyapi/internal/store"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/store"
 )
 
 func RemoveRequest(filePath, method, path string) error {

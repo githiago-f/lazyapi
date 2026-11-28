@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"sort"
 
-	"github.com/githiago-f/lazyapi/internal/env"
-	"github.com/githiago-f/lazyapi/internal/oauth"
+	"github.com/githiago-f/lazyapi/v2/internal/env"
+	"github.com/githiago-f/lazyapi/v2/internal/oauth"
 )
 
 // AuthSecrets are the credentials for one security scheme, usually coming

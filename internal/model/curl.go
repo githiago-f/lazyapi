@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/githiago-f/lazyapi/internal/env"
+	"github.com/githiago-f/lazyapi/v2/internal/env"
 )
 
 // Curl renders the request exactly as it would be sent (templates resolved,

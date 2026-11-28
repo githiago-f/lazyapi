@@ -5,9 +5,9 @@ import (
 	"os"
 	"strings"
 
-	"github.com/githiago-f/lazyapi/internal/inspect"
-	"github.com/githiago-f/lazyapi/internal/report"
-	"github.com/githiago-f/lazyapi/internal/runner"
+	"github.com/githiago-f/lazyapi/v2/internal/inspect"
+	"github.com/githiago-f/lazyapi/v2/internal/report"
+	"github.com/githiago-f/lazyapi/v2/internal/runner"
 )
 
 const listUsage = "usage: lazyapi list ops <spec.yml> [--tag t1,t2] [--json]"

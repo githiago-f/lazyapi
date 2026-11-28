@@ -14,7 +14,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/githiago-f/lazyapi/internal/components"
+	"github.com/githiago-f/lazyapi/v2/internal/components"
 )
 
 // openTab opens the editor on the selected request and enters the request

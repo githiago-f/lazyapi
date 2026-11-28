@@ -162,7 +162,7 @@ See [docs/tui/](docs/tui/index.md).
 ## Install
 
 ```bash
-go install github.com/githiago-f/lazyapi/cmd/lazyapi@latest
+go install github.com/githiago-f/lazyapi/v2/cmd/lazyapi@latest
 ```
 
 Or download a release binary, or build from source with `go build -o lazyapi ./cmd/lazyapi`.
