@@ -7,7 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/githiago-f/lazyapi/internal/workspace"
+	"github.com/githiago-f/lazyapi/v2/internal/workspace"
 	"io"
 	"net/http"
 	"net/url"

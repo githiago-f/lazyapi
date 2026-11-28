@@ -11,9 +11,9 @@ import (
 	"time"
 
 	"github.com/getkin/kin-openapi/openapi3"
-	"github.com/githiago-f/lazyapi/internal/env"
-	"github.com/githiago-f/lazyapi/internal/model"
-	"github.com/githiago-f/lazyapi/internal/store"
+	"github.com/githiago-f/lazyapi/v2/internal/env"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/store"
 )
 
 // SpecContext connects scripts to an OpenAPI spec: lazyapi.send() sends

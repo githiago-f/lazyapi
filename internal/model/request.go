@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/githiago-f/lazyapi/internal/env"
+	"github.com/githiago-f/lazyapi/v2/internal/env"
 )
 
 type OpenAPIRef struct {

@@ -12,7 +12,7 @@ import (
 	"bufio"
 	"encoding/json"
 	"errors"
-	"github.com/githiago-f/lazyapi/internal/workspace"
+	"github.com/githiago-f/lazyapi/v2/internal/workspace"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -20,8 +20,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/githiago-f/lazyapi/internal/model"
-	"github.com/githiago-f/lazyapi/internal/runner"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/runner"
 )
 
 const (

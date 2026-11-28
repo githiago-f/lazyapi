@@ -3,8 +3,8 @@ package requests
 import (
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
-	"github.com/githiago-f/lazyapi/internal/config"
-	"github.com/githiago-f/lazyapi/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/config"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
 )
 
 var anyStyle = lipgloss.NewStyle().

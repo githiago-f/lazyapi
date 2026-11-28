@@ -5,8 +5,8 @@ import (
 
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
-	"github.com/githiago-f/lazyapi/internal/components/complete"
-	"github.com/githiago-f/lazyapi/internal/config"
+	"github.com/githiago-f/lazyapi/v2/internal/components/complete"
+	"github.com/githiago-f/lazyapi/v2/internal/config"
 )
 
 // Completion is an open completion menu: what to replace and the choice.

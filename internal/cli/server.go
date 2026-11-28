@@ -5,7 +5,7 @@ import (
 	"os"
 
 	"github.com/getkin/kin-openapi/openapi3"
-	"github.com/githiago-f/lazyapi/internal/store"
+	"github.com/githiago-f/lazyapi/v2/internal/store"
 )
 
 func AddServer(filePath, url string) error {

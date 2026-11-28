@@ -3,14 +3,14 @@ package store
 
 import (
 	"fmt"
-	"github.com/githiago-f/lazyapi/internal/workspace"
+	"github.com/githiago-f/lazyapi/v2/internal/workspace"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/githiago-f/lazyapi/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
 	"gopkg.in/yaml.v3"
 )
 

@@ -16,10 +16,10 @@ import (
 	"time"
 
 	"github.com/getkin/kin-openapi/openapi3"
-	"github.com/githiago-f/lazyapi/internal/env"
-	"github.com/githiago-f/lazyapi/internal/model"
-	"github.com/githiago-f/lazyapi/internal/script"
-	"github.com/githiago-f/lazyapi/internal/store"
+	"github.com/githiago-f/lazyapi/v2/internal/env"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/script"
+	"github.com/githiago-f/lazyapi/v2/internal/store"
 )
 
 // SafeMethods are run by default: read-only verbs that do not change state.

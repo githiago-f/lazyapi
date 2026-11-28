@@ -1,6 +1,6 @@
 package model
 
-import "github.com/githiago-f/lazyapi/internal/env"
+import "github.com/githiago-f/lazyapi/v2/internal/env"
 
 // DynamicRefs lists the {{$name}} references of the request (URL, params,
 // query, headers, body).

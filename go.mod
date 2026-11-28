@@ -1,4 +1,4 @@
-module github.com/githiago-f/lazyapi
+module github.com/githiago-f/lazyapi/v2
 
 go 1.26.0
 

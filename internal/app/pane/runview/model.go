@@ -15,10 +15,10 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/getkin/kin-openapi/openapi3"
-	"github.com/githiago-f/lazyapi/internal/app/pane/responses"
-	"github.com/githiago-f/lazyapi/internal/config"
-	"github.com/githiago-f/lazyapi/internal/model"
-	"github.com/githiago-f/lazyapi/internal/runner"
+	"github.com/githiago-f/lazyapi/v2/internal/app/pane/responses"
+	"github.com/githiago-f/lazyapi/v2/internal/config"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/runner"
 )
 
 // Messages emitted to the TUI.

@@ -9,7 +9,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/getkin/kin-openapi/openapi3"
-	"github.com/githiago-f/lazyapi/internal/runner"
+	"github.com/githiago-f/lazyapi/v2/internal/runner"
 )
 
 const spec = `openapi: 3.0.0

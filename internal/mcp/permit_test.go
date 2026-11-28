@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/githiago-f/lazyapi/internal/permit"
-	"github.com/githiago-f/lazyapi/internal/store"
+	"github.com/githiago-f/lazyapi/v2/internal/permit"
+	"github.com/githiago-f/lazyapi/v2/internal/store"
 )
 
 // guardedServer starts a server whose requests go through a policy, with a

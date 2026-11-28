@@ -12,17 +12,17 @@ import (
 	"strings"
 	"time"
 
-	"github.com/githiago-f/lazyapi/internal/env"
-	"github.com/githiago-f/lazyapi/internal/importer"
-	"github.com/githiago-f/lazyapi/internal/inspect"
-	"github.com/githiago-f/lazyapi/internal/jq"
-	"github.com/githiago-f/lazyapi/internal/model"
-	"github.com/githiago-f/lazyapi/internal/permit"
-	"github.com/githiago-f/lazyapi/internal/project"
-	"github.com/githiago-f/lazyapi/internal/report"
-	"github.com/githiago-f/lazyapi/internal/runner"
-	"github.com/githiago-f/lazyapi/internal/script"
-	"github.com/githiago-f/lazyapi/internal/store"
+	"github.com/githiago-f/lazyapi/v2/internal/env"
+	"github.com/githiago-f/lazyapi/v2/internal/importer"
+	"github.com/githiago-f/lazyapi/v2/internal/inspect"
+	"github.com/githiago-f/lazyapi/v2/internal/jq"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/permit"
+	"github.com/githiago-f/lazyapi/v2/internal/project"
+	"github.com/githiago-f/lazyapi/v2/internal/report"
+	"github.com/githiago-f/lazyapi/v2/internal/runner"
+	"github.com/githiago-f/lazyapi/v2/internal/script"
+	"github.com/githiago-f/lazyapi/v2/internal/store"
 )
 
 // Tools implements the LazyAPI tool set. Every path argument is resolved

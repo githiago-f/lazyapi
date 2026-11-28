@@ -11,7 +11,7 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/alecthomas/chroma/v2"
 	"github.com/alecthomas/chroma/v2/lexers"
-	"github.com/githiago-f/lazyapi/internal/config"
+	"github.com/githiago-f/lazyapi/v2/internal/config"
 )
 
 // Kind is what a rune is (and so how it is drawn).

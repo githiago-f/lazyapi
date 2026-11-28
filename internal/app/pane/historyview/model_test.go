@@ -9,9 +9,9 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
-	"github.com/githiago-f/lazyapi/internal/history"
-	"github.com/githiago-f/lazyapi/internal/model"
-	"github.com/githiago-f/lazyapi/internal/runner"
+	"github.com/githiago-f/lazyapi/v2/internal/history"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/runner"
 )
 
 func press(s string) tea.KeyPressMsg {

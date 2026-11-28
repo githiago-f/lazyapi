@@ -4,8 +4,8 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/githiago-f/lazyapi/internal/components"
-	"github.com/githiago-f/lazyapi/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/components"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
 )
 
 func TestRequestListHover(t *testing.T) {

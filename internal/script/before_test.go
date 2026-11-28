@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/githiago-f/lazyapi/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
 )
 
 func TestBefore_ChangesRequest(t *testing.T) {

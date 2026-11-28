@@ -2,7 +2,7 @@ package store
 
 import (
 	"fmt"
-	"github.com/githiago-f/lazyapi/internal/workspace"
+	"github.com/githiago-f/lazyapi/v2/internal/workspace"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -10,7 +10,7 @@ import (
 	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
-	"github.com/githiago-f/lazyapi/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
 )
 
 // TestsExtension is the operation-level OpenAPI extension that points to the

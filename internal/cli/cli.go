@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/githiago-f/lazyapi/internal/script"
+	"github.com/githiago-f/lazyapi/v2/internal/script"
 )
 
 // Commands lists the first words that select CLI mode instead of the TUI.

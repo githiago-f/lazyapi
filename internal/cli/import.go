@@ -9,10 +9,10 @@ import (
 	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
-	"github.com/githiago-f/lazyapi/internal/importer"
-	"github.com/githiago-f/lazyapi/internal/project"
-	"github.com/githiago-f/lazyapi/internal/report"
-	"github.com/githiago-f/lazyapi/internal/store"
+	"github.com/githiago-f/lazyapi/v2/internal/importer"
+	"github.com/githiago-f/lazyapi/v2/internal/project"
+	"github.com/githiago-f/lazyapi/v2/internal/report"
+	"github.com/githiago-f/lazyapi/v2/internal/store"
 )
 
 const importUsage = `usage: lazyapi import <curl|postman|postman-env|har> <source> --into <spec.yml> [--dry-run] [--json]

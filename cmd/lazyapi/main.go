@@ -5,8 +5,8 @@ import (
 	"slices"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/githiago-f/lazyapi/internal/app"
-	"github.com/githiago-f/lazyapi/internal/cli"
+	"github.com/githiago-f/lazyapi/v2/internal/app"
+	"github.com/githiago-f/lazyapi/v2/internal/cli"
 )
 
 func main() {

@@ -7,8 +7,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
-	"github.com/githiago-f/lazyapi/internal/components"
-	"github.com/githiago-f/lazyapi/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/components"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
 )
 
 // longList has n requests in two tag groups, sized to height rows.

@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/githiago-f/lazyapi/internal/model"
-	"github.com/githiago-f/lazyapi/internal/oauth"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/oauth"
 )
 
 // keycloak is a fake realm with the device grant.

@@ -7,14 +7,14 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/githiago-f/lazyapi/internal/app/pane/editor"
-	"github.com/githiago-f/lazyapi/internal/app/pane/responses"
-	"github.com/githiago-f/lazyapi/internal/components"
-	"github.com/githiago-f/lazyapi/internal/config"
-	"github.com/githiago-f/lazyapi/internal/env"
-	"github.com/githiago-f/lazyapi/internal/model"
-	"github.com/githiago-f/lazyapi/internal/oauth"
-	"github.com/githiago-f/lazyapi/internal/store"
+	"github.com/githiago-f/lazyapi/v2/internal/app/pane/editor"
+	"github.com/githiago-f/lazyapi/v2/internal/app/pane/responses"
+	"github.com/githiago-f/lazyapi/v2/internal/components"
+	"github.com/githiago-f/lazyapi/v2/internal/config"
+	"github.com/githiago-f/lazyapi/v2/internal/env"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/oauth"
+	"github.com/githiago-f/lazyapi/v2/internal/store"
 )
 
 // OAuth logins run in a goroutine; what they tell the user (the URL to

@@ -10,13 +10,13 @@ import (
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/githiago-f/lazyapi/internal/components"
-	"github.com/githiago-f/lazyapi/internal/components/tabs"
-	"github.com/githiago-f/lazyapi/internal/config"
-	"github.com/githiago-f/lazyapi/internal/env"
-	"github.com/githiago-f/lazyapi/internal/model"
-	"github.com/githiago-f/lazyapi/internal/script"
-	"github.com/githiago-f/lazyapi/internal/store"
+	"github.com/githiago-f/lazyapi/v2/internal/components"
+	"github.com/githiago-f/lazyapi/v2/internal/components/tabs"
+	"github.com/githiago-f/lazyapi/v2/internal/config"
+	"github.com/githiago-f/lazyapi/v2/internal/env"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/script"
+	"github.com/githiago-f/lazyapi/v2/internal/store"
 )
 
 const defaultTestScript = `// JavaScript/TypeScript test script. F5 runs it against the last response.

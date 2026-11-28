@@ -12,11 +12,11 @@ import (
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/githiago-f/lazyapi/internal/app/pane/responses"
-	"github.com/githiago-f/lazyapi/internal/components"
-	"github.com/githiago-f/lazyapi/internal/components/tabs"
-	"github.com/githiago-f/lazyapi/internal/config"
-	"github.com/githiago-f/lazyapi/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/app/pane/responses"
+	"github.com/githiago-f/lazyapi/v2/internal/components"
+	"github.com/githiago-f/lazyapi/v2/internal/components/tabs"
+	"github.com/githiago-f/lazyapi/v2/internal/config"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
 	overlay "github.com/rmhubbert/bubbletea-overlay"
 )
 

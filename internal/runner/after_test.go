@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/githiago-f/lazyapi/internal/store"
+	"github.com/githiago-f/lazyapi/v2/internal/store"
 )
 
 const afterSpec = `openapi: 3.0.0

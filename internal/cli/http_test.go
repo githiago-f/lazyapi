@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/githiago-f/lazyapi/internal/mock"
-	"github.com/githiago-f/lazyapi/internal/runner"
-	"github.com/githiago-f/lazyapi/internal/store"
+	"github.com/githiago-f/lazyapi/v2/internal/mock"
+	"github.com/githiago-f/lazyapi/v2/internal/runner"
+	"github.com/githiago-f/lazyapi/v2/internal/store"
 )
 
 const httpSpec = `openapi: "3.0.0"

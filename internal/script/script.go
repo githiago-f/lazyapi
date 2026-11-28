@@ -18,9 +18,9 @@ import (
 
 	"github.com/dop251/goja"
 	"github.com/getkin/kin-openapi/openapi3"
-	"github.com/githiago-f/lazyapi/internal/env"
-	"github.com/githiago-f/lazyapi/internal/fake"
-	"github.com/githiago-f/lazyapi/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/env"
+	"github.com/githiago-f/lazyapi/v2/internal/fake"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
 )
 
 //go:embed prelude.js

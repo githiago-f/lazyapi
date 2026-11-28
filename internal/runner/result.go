@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/githiago-f/lazyapi/internal/script"
+	"github.com/githiago-f/lazyapi/v2/internal/script"
 )
 
 // Outcome is the final state of one operation.

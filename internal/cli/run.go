@@ -6,8 +6,8 @@ import (
 	"os"
 	"os/signal"
 
-	"github.com/githiago-f/lazyapi/internal/report"
-	"github.com/githiago-f/lazyapi/internal/runner"
+	"github.com/githiago-f/lazyapi/v2/internal/report"
+	"github.com/githiago-f/lazyapi/v2/internal/runner"
 )
 
 const runUsage = `usage: lazyapi run <spec.yml> [flags]

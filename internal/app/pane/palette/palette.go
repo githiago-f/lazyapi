@@ -13,7 +13,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
-	"github.com/githiago-f/lazyapi/internal/config"
+	"github.com/githiago-f/lazyapi/v2/internal/config"
 )
 
 // Command is one palette entry.

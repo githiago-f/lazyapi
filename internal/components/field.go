@@ -8,9 +8,9 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/githiago-f/lazyapi/internal/components/complete"
-	"github.com/githiago-f/lazyapi/internal/components/syntax"
-	"github.com/githiago-f/lazyapi/internal/config"
+	"github.com/githiago-f/lazyapi/v2/internal/components/complete"
+	"github.com/githiago-f/lazyapi/v2/internal/components/syntax"
+	"github.com/githiago-f/lazyapi/v2/internal/config"
 )
 
 // Templates is where fields and editors get variables from.

@@ -10,11 +10,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/githiago-f/lazyapi/internal/env"
-	"github.com/githiago-f/lazyapi/internal/model"
-	"github.com/githiago-f/lazyapi/internal/oauth"
-	"github.com/githiago-f/lazyapi/internal/project"
-	"github.com/githiago-f/lazyapi/internal/store"
+	"github.com/githiago-f/lazyapi/v2/internal/env"
+	"github.com/githiago-f/lazyapi/v2/internal/model"
+	"github.com/githiago-f/lazyapi/v2/internal/oauth"
+	"github.com/githiago-f/lazyapi/v2/internal/project"
+	"github.com/githiago-f/lazyapi/v2/internal/store"
 )
 
 const loginUsage = `usage: lazyapi login <spec.yml> [scheme] [flags]
