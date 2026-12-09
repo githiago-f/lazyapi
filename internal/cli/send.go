@@ -224,6 +224,12 @@ func printSendResult(res runner.OpResult) {
 		return
 	}
 	r := res.Response
+	if r == nil { // not sent: before() failed, the script does not compile, …
+		fmt.Printf("Request %s\n", res.Reason)
+		fmt.Println("\n--- Checks ---")
+		printChecks(res)
+		return
+	}
 	fmt.Printf("Status: %s (%dms)\n", r.StatusText, r.DurationMs)
 	fmt.Println("\n--- Headers ---")
 	names := make([]string, 0, len(r.Headers))
@@ -237,6 +243,10 @@ func printSendResult(res runner.OpResult) {
 	fmt.Println("\n--- Body ---")
 	fmt.Println(r.Body)
 	fmt.Println("\n--- Checks ---")
+	printChecks(res)
+}
+
+func printChecks(res runner.OpResult) {
 	for _, l := range res.Logs {
 		fmt.Printf("  [%s] %s\n", l.Level, l.Message)
 	}

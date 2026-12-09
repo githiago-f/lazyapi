@@ -253,6 +253,9 @@ func runScript(source string, data script.ExecData, req model.Request) script.Re
 		}
 	}
 	opts.Modules = script.NewModuleLoader(specDir)
+	if opts.Global, err = script.LoadGlobal(spec, req.FileName); err != nil {
+		return script.Result{ScriptError: err.Error()}
+	}
 
 	ctx := &script.SpecContext{
 		Spec:      spec,

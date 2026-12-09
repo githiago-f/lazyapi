@@ -135,6 +135,7 @@ func exchange(ctx context.Context, msg SendMsg) runner.OpResult {
 				}
 			}
 			in.ScriptOptions.Modules = modules
+			in.ScriptOptions.Global, _ = script.LoadGlobal(spec, req.FileName)
 		}
 	}
 	if msg.Script != nil {

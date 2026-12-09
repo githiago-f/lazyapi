@@ -64,6 +64,11 @@ func RunFlow(ctx context.Context, spec *openapi3.T, specPath, flowPath string, o
 	if sopts.Timeout <= 0 {
 		sopts.Timeout = DefaultFlowTimeout
 	}
+	// The global script's helpers are available in flows too.
+	if sopts.Global, err = script.LoadGlobal(spec, specPath); err != nil {
+		res.Outcome, res.Reason = Errored, err.Error()
+		return res
+	}
 	if rel, err := filepath.Rel(specDir, abs); err != nil || strings.HasPrefix(rel, "..") {
 		sopts.Root = sopts.ResolveDir
 	}

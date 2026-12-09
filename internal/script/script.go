@@ -13,6 +13,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -25,6 +26,9 @@ import (
 
 //go:embed prelude.js
 var prelude string
+
+//go:embed polyfills.js
+var polyfills string
 
 //go:embed lazyapi.d.ts
 var Types string
@@ -88,6 +92,8 @@ type Options struct {
 	Modules *ModuleLoader
 	// Timeout bounds execution (DefaultTimeout when zero).
 	Timeout time.Duration
+	// Global is the spec's global script, run before this one (nil: none).
+	Global *Global
 }
 
 // TestResult is one test() outcome.
@@ -121,75 +127,214 @@ func (r Result) Failed() bool {
 	return r.FailCount > 0 || r.ScriptError != "" || r.AfterError != ""
 }
 
+// Global is a script shared by every operation of a spec (the spec's root
+// x-lazyapi-tests, or .lazyapi/global.js). It runs in the same runtime
+// before the operation's script: its exports become globals (helpers usable
+// without importing them) and serve {{$name}}, its before(req) runs before
+// the operation's, its after(res) after the operation's, and its top-level
+// test() calls count for every operation that has a response.
+type Global struct {
+	Source string
+	// Filename is the script's path; relative imports resolve from its
+	// directory (within Options.Root).
+	Filename string
+}
+
+// Program is a script bundled once and run in both phases (before the
+// request, after the response).
+type Program struct {
+	code   string // the operation's script; "" when there is none
+	global string // the global script; "" when there is none
+	opts   Options
+}
+
+// Compile bundles source and the global script of opts.
+func Compile(source string, opts Options) (*Program, error) {
+	p := &Program{opts: opts}
+	var err error
+	if p.code, err = bundle(source, opts, moduleVar); err != nil {
+		return nil, err
+	}
+	if g := opts.Global; g != nil && strings.TrimSpace(g.Source) != "" {
+		gopts := opts
+		gopts.Filename = g.Filename
+		if g.Filename != "" {
+			gopts.ResolveDir = filepath.Dir(g.Filename)
+		}
+		if p.global, err = bundle(g.Source, gopts, globalVar); err != nil {
+			return nil, fmt.Errorf("global script %s: %w", filepath.Base(g.Filename), err)
+		}
+	}
+	return p, nil
+}
+
 // Run bundles and executes source, returning the collected test results.
 // It never panics; bundling and runtime errors end up in Result.ScriptError.
 func Run(source string, data ExecData, opts Options) Result {
-	code, err := Bundle(source, opts)
+	p, err := Compile(source, opts)
 	if err != nil {
 		return Result{ScriptError: err.Error(), Results: []TestResult{}}
 	}
-	return execute(code, data, opts)
+	return p.Run(data)
 }
 
-func execute(code string, data ExecData, opts Options) (result Result) {
+// Run executes the script after the response: the global script, the
+// top level (tests), pending timers and async tests, then after(res).
+func (p *Program) Run(data ExecData) (result Result) {
 	result.Results = []TestResult{}
 	b := &bridge{data: data, result: &result}
-	vm, stop, err := newRuntime(b, opts)
+	vm, stop, err := newRuntime(b, p.opts)
 	if err != nil {
 		result.ScriptError = err.Error()
 		return finish(result)
 	}
 	defer stop()
-	_, err = vm.RunScript(scriptName(opts), code)
-	if err != nil {
-		result.ScriptError = jsError(err)
+
+	// Without a response (flows, a test run with nothing sent) the global
+	// script only provides helpers: its tests and hooks need a response.
+	withResponse := data.Response != nil
+	var errs []string
+	if p.global != "" {
+		b.evaluating = !withResponse
+		err = p.runGlobal(vm)
+		b.evaluating = false
+		if isTimeout(err) {
+			result.ScriptError = jsError(err)
+			return finish(result)
+		}
+		if err != nil && withResponse {
+			errs = append(errs, "global script: "+jsError(err))
+		}
 	}
+	_, err = vm.RunScript(scriptName(p.opts), p.code)
+	if err == nil {
+		// Timers and the promises of async tests.
+		err = b.loop.run(nil)
+	}
+	if err != nil {
+		errs = append(errs, jsError(err))
+	}
+	result.ScriptError = strings.Join(errs, "; ")
 	// after(res) runs even when tests failed or the top level threw: it is
 	// for cleanup. Not after a timeout (the VM is interrupted).
-	var intr *goja.InterruptedError
-	if !errors.As(err, &intr) {
-		runAfter(vm, &result)
+	if !isTimeout(err) {
+		hooks := []hook{{exports(vm, moduleVar), "after()"}}
+		if withResponse {
+			hooks = append(hooks, hook{exports(vm, globalVar), "global after()"})
+		}
+		b.runAfter(hooks)
 	}
 	return finish(result)
 }
 
-// runAfter calls the module's exported after(res), if any.
-func runAfter(vm *goja.Runtime, result *Result) {
-	exports := vm.Get("__lazyapi_module").ToObject(vm).Get("exports")
-	if exports == nil || goja.IsUndefined(exports) || goja.IsNull(exports) {
-		return
+const (
+	moduleVar = "__lazyapi_module"
+	globalVar = "__lazyapi_global"
+)
+
+// exposeGlobals makes the global script's exports globals (without
+// replacing the built-in ones) and lazyapi.global.
+const exposeGlobals = `(function (g, e) {
+  if (!e || typeof e !== "object") return;
+  Object.keys(e).forEach(function (k) {
+    if (k === "before" || k === "after" || k === "default" || k === "__esModule" || k in g) return;
+    Object.defineProperty(g, k, { get: function () { return e[k]; }, configurable: true });
+  });
+  g.lazyapi.global = e;
+})(globalThis, __lazyapi_global.exports);`
+
+// runGlobal evaluates the global script and exposes its exports, also when
+// its top level threw (exports are assigned before the body runs).
+func (p *Program) runGlobal(vm *goja.Runtime) error {
+	name := "global.js"
+	if p.opts.Global != nil && p.opts.Global.Filename != "" {
+		name = p.opts.Global.Filename
 	}
-	fn, ok := goja.AssertFunction(exports.ToObject(vm).Get("after"))
-	if !ok {
-		return
+	_, err := vm.RunScript(name, p.global)
+	if isTimeout(err) {
+		return err
 	}
-	result.AfterRan = true
-	if _, err := fn(goja.Undefined(), vm.Get("response")); err != nil {
-		result.AfterError = "after(): " + jsError(err)
+	if _, xerr := vm.RunString(exposeGlobals); xerr != nil && err == nil {
+		err = xerr
+	}
+	return err
+}
+
+type hook struct {
+	exports *goja.Object
+	label   string
+}
+
+// runAfter calls the exported after(res) of each module, awaiting it.
+func (b *bridge) runAfter(hooks []hook) {
+	for _, h := range hooks {
+		if h.exports == nil {
+			continue
+		}
+		fn, ok := goja.AssertFunction(h.exports.Get("after"))
+		if !ok {
+			continue
+		}
+		b.result.AfterRan = true
+		ret, err := fn(goja.Undefined(), b.vm.Get("response"))
+		if err == nil {
+			_, err = b.await(ret)
+		}
+		if err != nil && b.result.AfterError == "" {
+			b.result.AfterError = h.label + ": " + jsError(err)
+		}
+		if isTimeout(err) {
+			return
+		}
 	}
 }
 
-// newRuntime creates a VM with the bridge, the prelude and the module
-// object, and arms the timeout. stop must be called when done.
+// exports returns module.exports of the module object name, or nil.
+func exports(vm *goja.Runtime, name string) *goja.Object {
+	mod := vm.Get(name)
+	if mod == nil || goja.IsUndefined(mod) {
+		return nil
+	}
+	e := mod.ToObject(vm).Get("exports")
+	if e == nil || goja.IsUndefined(e) || goja.IsNull(e) {
+		return nil
+	}
+	return e.ToObject(vm)
+}
+
+// newRuntime creates a VM with the bridge, the polyfills, the prelude and
+// the module objects, and arms the timeout. stop must be called when done.
 func newRuntime(b *bridge, opts Options) (*goja.Runtime, func(), error) {
 	vm := goja.New()
 	b.vm = vm
-	if err := vm.Set("__lazyapi", b.object()); err != nil {
-		return nil, nil, err
-	}
 	timeout := opts.Timeout
 	if timeout <= 0 {
 		timeout = DefaultTimeout
 	}
+	done := make(chan struct{})
+	msg := fmt.Sprintf("script timed out after %s", timeout)
+	b.loop = &loop{done: done, timeout: msg}
+	if err := vm.Set("__lazyapi_polyfills", b.polyfills()); err != nil {
+		return nil, nil, err
+	}
+	if err := vm.Set("__lazyapi", b.object()); err != nil {
+		return nil, nil, err
+	}
 	timer := time.AfterFunc(timeout, func() {
-		vm.Interrupt(fmt.Sprintf("script timed out after %s", timeout))
+		vm.Interrupt(msg)
+		close(done)
 	})
 	stop := func() { timer.Stop() }
-	if _, err := vm.RunScript("lazyapi:prelude", prelude); err != nil {
-		stop()
-		return nil, nil, fmt.Errorf("internal prelude error: %s", jsError(err))
+	for _, s := range []struct{ name, code string }{
+		{"lazyapi:polyfills", polyfills},
+		{"lazyapi:prelude", prelude},
+	} {
+		if _, err := vm.RunScript(s.name, s.code); err != nil {
+			stop()
+			return nil, nil, fmt.Errorf("internal %s error: %s", s.name, jsError(err))
+		}
 	}
-	if _, err := vm.RunString("var __lazyapi_module = { exports: {} };"); err != nil {
+	if _, err := vm.RunString("var " + moduleVar + " = { exports: {} }; var " + globalVar + " = { exports: {} };"); err != nil {
 		stop()
 		return nil, nil, err
 	}
@@ -229,18 +374,23 @@ func unknownDynamic(name string) error {
 	return fmt.Errorf("unknown dynamic variable {{$%s}}: export function %s() from the test script, or use a built-in one (lazyapi fake)", name, name)
 }
 
-// helpers resolves {{$name}} with the function the module exports under
-// that name (called with no arguments, its result converted to text), or
-// with the faker.
-func helpers(vm *goja.Runtime, exports *goja.Object) env.DynamicFunc {
+// helpers resolves {{$name}} with the function a module exports under that
+// name (the script's first, then the global script's; called with no
+// arguments, its result converted to text), or with the faker.
+func helpers(vm *goja.Runtime, modules ...*goja.Object) env.DynamicFunc {
 	return func(name string) (string, error) {
-		if exports != nil && name != "before" && name != "after" {
-			if fn, ok := goja.AssertFunction(exports.Get(name)); ok {
-				v, err := fn(goja.Undefined())
-				if err != nil {
-					return "", fmt.Errorf("{{$%s}}: %s(): %s", name, name, jsError(err))
+		if name != "before" && name != "after" {
+			for _, exp := range modules {
+				if exp == nil {
+					continue
 				}
-				return jsText(vm, v), nil
+				if fn, ok := goja.AssertFunction(exp.Get(name)); ok {
+					v, err := fn(goja.Undefined())
+					if err != nil {
+						return "", fmt.Errorf("{{$%s}}: %s(): %s", name, name, jsError(err))
+					}
+					return jsText(vm, v), nil
+				}
 			}
 		}
 		return Dynamic(name)
@@ -269,40 +419,49 @@ func jsText(vm *goja.Runtime, v goja.Value) string {
 // variable writes and lazyapi.send() are ignored, and errors are swallowed
 // (top-level code normally reads the response). before() itself runs with
 // the full API: it may call lazyapi.send() (e.g. to log in) and set vars.
+// An async before() (or one returning a promise) is awaited, timers included.
+// The global script's before() runs first.
 func Before(source string, data ExecData, opts Options) BeforeResult {
-	out := BeforeResult{Request: data.Request}
-	code, err := Bundle(source, opts)
+	p, err := Compile(source, opts)
 	if err != nil {
-		out.Error = err.Error()
-		return out
+		return BeforeResult{Request: data.Request, Error: err.Error()}
 	}
+	return p.Before(data)
+}
+
+// Before runs the global script's and the script's before(req) hooks.
+func (p *Program) Before(data ExecData) BeforeResult {
+	out := BeforeResult{Request: data.Request}
 	var discard Result
 	data.Response = nil
 	b := &bridge{data: data, result: &discard, evaluating: true}
-	vm, stop, err := newRuntime(b, opts)
+	vm, stop, err := newRuntime(b, p.opts)
 	if err != nil {
 		out.Error = err.Error()
 		return out
 	}
 	defer stop()
 
-	_, evalErr := vm.RunScript(scriptName(opts), code)
-	var intr *goja.InterruptedError
-	if errors.As(evalErr, &intr) {
-		out.Error = jsError(evalErr)
+	if p.global != "" {
+		if err := p.runGlobal(vm); isTimeout(err) {
+			out.Error = jsError(err)
+			return out
+		}
+	}
+	if _, err := vm.RunScript(scriptName(p.opts), p.code); isTimeout(err) {
+		out.Error = jsError(err)
 		return out
 	}
+	// Timers the top level started belong to the evaluation, not to before().
+	b.loop.timers = nil
 	b.evaluating = false
 
-	exports := vm.Get("__lazyapi_module").ToObject(vm).Get("exports")
-	var exp *goja.Object
-	if exports != nil && !goja.IsUndefined(exports) && !goja.IsNull(exports) {
-		exp = exports.ToObject(vm)
-	}
+	exp, gexp := exports(vm, moduleVar), exports(vm, globalVar)
 
-	// {{$name}}: helpers exported by the script first, then the faker.
+	// {{$name}}: helpers exported by the script first, then the global
+	// script's, then the faker.
 	if len(data.Request.DynamicRefs()) > 0 {
-		req, err := data.Request.WithDynamic(helpers(vm, exp))
+		req, err := data.Request.WithDynamic(helpers(vm, exp, gexp))
 		out.Logs = discard.Logs
 		if err != nil {
 			out.Error, out.Dynamic = err.Error(), true
@@ -310,24 +469,32 @@ func Before(source string, data ExecData, opts Options) BeforeResult {
 		}
 		data.Request, out.Request = req, req
 	}
-	if exp == nil {
-		return out
-	}
-	fn, ok := goja.AssertFunction(exp.Get("before"))
-	if !ok {
-		return out
-	}
-	out.Defined = true
 
 	reqObj := vm.ToValue(beforeRequest(data.Request))
-	ret, err := fn(goja.Undefined(), reqObj)
-	out.Logs = discard.Logs
-	if err != nil {
-		out.Error = "before(): " + jsError(err)
-		return out
+	for _, h := range []hook{{gexp, "global before()"}, {exp, "before()"}} {
+		if h.exports == nil {
+			continue
+		}
+		fn, ok := goja.AssertFunction(h.exports.Get("before"))
+		if !ok {
+			continue
+		}
+		out.Defined = true
+		ret, err := fn(goja.Undefined(), reqObj)
+		if err == nil {
+			ret, err = b.await(ret)
+		}
+		out.Logs = discard.Logs
+		if err != nil {
+			out.Error = h.label + ": " + jsError(err)
+			return out
+		}
+		if obj, ok := ret.(*goja.Object); ok && !goja.IsUndefined(ret) && !goja.IsNull(ret) {
+			reqObj = obj
+		}
 	}
-	if obj, ok := ret.(*goja.Object); ok && ret.ExportType() != nil {
-		reqObj = obj
+	if !out.Defined {
+		return out
 	}
 	updated, err := applyBeforeRequest(data.Request, reqObj.Export())
 	if err != nil {
@@ -432,16 +599,7 @@ func finish(r Result) Result {
 func jsError(err error) string {
 	var ex *goja.Exception
 	if errors.As(err, &ex) {
-		msg := ex.Value().String()
-		if obj, ok := ex.Value().(*goja.Object); ok {
-			if m := obj.Get("message"); m != nil && !goja.IsUndefined(m) {
-				if n := obj.Get("name"); n != nil && !goja.IsUndefined(n) {
-					msg = n.String() + ": " + m.String()
-				} else {
-					msg = m.String()
-				}
-			}
-		}
+		msg := valueMessage(ex.Value())
 		if frames := ex.Stack(); len(frames) > 0 {
 			pos := frames[0].Position()
 			if pos.Filename != "" && pos.Line > 0 {
@@ -470,6 +628,8 @@ type bridge struct {
 	// evaluating is true while Before evaluates the module top level to find
 	// the before() export: side effects are suppressed.
 	evaluating bool
+
+	loop *loop
 }
 
 func (b *bridge) object() map[string]any {

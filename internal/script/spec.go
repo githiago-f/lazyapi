@@ -169,6 +169,22 @@ func OperationOptions(specPath string, op *openapi3.Operation, ref model.OpenAPI
 	return Options{Filename: path, ResolveDir: filepath.Dir(path), Root: specDir}, nil
 }
 
+// LoadGlobal reads the spec's global script (root x-lazyapi-tests or
+// .lazyapi/global.js); nil when there is none.
+func LoadGlobal(spec *openapi3.T, specPath string) (*Global, error) {
+	source, path, err := store.LoadGlobalTests(spec, specPath)
+	if err != nil || path == "" {
+		return nil, err
+	}
+	return &Global{Source: source, Filename: path}, nil
+}
+
+// HasScript reports whether there is anything to run: a script or a
+// global script.
+func HasScript(source string, opts Options) bool {
+	return strings.TrimSpace(source) != "" || opts.Global != nil
+}
+
 // Bind fills the spec-dependent hooks of data.
 func (c *SpecContext) Bind(data *ExecData) {
 	data.Send = c.Send

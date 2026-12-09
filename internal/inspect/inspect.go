@@ -299,6 +299,15 @@ func Validate(specPath string) Validation {
 	modules := script.NewModuleLoader("")
 	modules.Offline = true
 
+	if global, err := script.LoadGlobal(spec, specPath); err != nil {
+		add("error", "", "global script: "+err.Error())
+	} else if global != nil {
+		opts := script.Options{Root: specDir, Modules: modules, Global: global}
+		if _, err := script.Compile("", opts); err != nil {
+			add("error", "", "global script does not compile: "+err.Error())
+		}
+	}
+
 	seen := map[string]string{}
 	for _, s := range ListOperations(spec, specPath, nil) {
 		label := s.Method + " " + s.Path

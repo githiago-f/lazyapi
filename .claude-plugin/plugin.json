@@ -1,6 +1,6 @@
 {
   "name": "lazyapi",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "Explore, test and integrate with HTTP APIs from their OpenAPI spec: skills plus the lazyapi MCP server (requests only reach servers you allow).",
   "author": {
     "name": "githiago-f",

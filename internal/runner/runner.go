@@ -395,7 +395,7 @@ func Prepare(ctx context.Context, spec *openapi3.T, specPath string, ref model.O
 	if err != nil {
 		return req, err
 	}
-	if source == "" {
+	if !script.HasScript(source, sopts) {
 		return req.WithDynamic(script.Dynamic)
 	}
 	data := script.ExecData{Request: req, Env: req.Env, Vars: req.Vars}
@@ -518,13 +518,25 @@ func exchange(ctx context.Context, res OpResult, in ExchangeInput) OpResult {
 		res.TestsFile = relToSpec(in.SpecPath, in.ScriptOptions.Filename)
 	}
 
+	// The script (and the global script) is bundled once for both phases.
+	var prog *script.Program
+	if script.HasScript(in.Script, in.ScriptOptions) {
+		var err error
+		if prog, err = script.Compile(in.Script, in.ScriptOptions); err != nil {
+			res.Request = requestInfo(req)
+			res.Checks = append(res.Checks, Check{Kind: CheckScript, Name: "script compiles", Message: err.Error()})
+			res.Outcome, res.Reason = Failed, "not sent: the test script does not compile"
+			return res
+		}
+	}
+
 	// {{$name}} values (helpers exported by the script, else the faker),
 	// then before(req), which may change the request (auth, signatures).
 	dynamic := len(req.DynamicRefs()) > 0
-	if in.Script != "" && (dynamic || strings.Contains(in.Script, "before")) {
+	if prog != nil {
 		data := script.ExecData{Request: req, Env: req.Env, Vars: req.Vars}
 		in.bind(&data, req)
-		br := script.Before(in.Script, data, in.ScriptOptions)
+		br := prog.Before(data)
 		res.Logs = append(res.Logs, br.Logs...)
 		if br.Error != "" {
 			return notSent(res, req, br.Dynamic, br.Error)
@@ -586,7 +598,7 @@ func exchange(ctx context.Context, res OpResult, in ExchangeInput) OpResult {
 		}
 	}
 
-	if in.Script != "" {
+	if prog != nil {
 		data := script.ExecData{
 			Request: req,
 			Response: &script.Response{Status: resp.StatusCode, StatusText: resp.Status, Header: resp.Header,
@@ -595,7 +607,7 @@ func exchange(ctx context.Context, res OpResult, in ExchangeInput) OpResult {
 			Vars: req.Vars,
 		}
 		in.bind(&data, req)
-		sr := script.Run(in.Script, data, in.ScriptOptions)
+		sr := prog.Run(data)
 		for _, tr := range sr.Results {
 			res.Checks = append(res.Checks, Check{Kind: CheckTest, Name: tr.Name, Passed: tr.Passed, Message: tr.Message})
 		}
@@ -669,7 +681,11 @@ func loadScript(spec *openapi3.T, specPath string, t target, opts Options) (stri
 	if err != nil {
 		return "", script.Options{}, err
 	}
-	base := script.Options{Modules: opts.Modules, Timeout: opts.ScriptTimeout, Root: specDir}
+	global, err := script.LoadGlobal(spec, specPath)
+	if err != nil {
+		return "", script.Options{}, err
+	}
+	base := script.Options{Modules: opts.Modules, Timeout: opts.ScriptTimeout, Root: specDir, Global: global}
 
 	if opts.ScriptPath != "" {
 		abs, err := filepath.Abs(opts.ScriptPath)
@@ -689,13 +705,13 @@ func loadScript(spec *openapi3.T, specPath string, t target, opts Options) (stri
 
 	source, err := store.LoadOperationTests(specPath, t.op)
 	if err != nil || source == "" {
-		return "", base, err
+		return "", base, err // the global script may still run (base.Global)
 	}
 	o, err := script.OperationOptions(specPath, t.op, t.ref)
 	if err != nil {
 		return "", base, err
 	}
-	o.Modules, o.Timeout = base.Modules, base.Timeout
+	o.Modules, o.Timeout, o.Global = base.Modules, base.Timeout, global
 	return source, o, nil
 }
 

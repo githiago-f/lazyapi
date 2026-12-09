@@ -163,3 +163,46 @@ func checkScriptExt(rel string) error {
 	}
 	return nil
 }
+
+// GlobalScripts are the conventional global scripts, relative to the spec,
+// tried in order when the spec has no root-level x-lazyapi-tests.
+var GlobalScripts = []string{workspace.Dir + "/global.js", workspace.Dir + "/global.ts"}
+
+// GlobalTestsRef returns the spec's global script reference: the root-level
+// x-lazyapi-tests, else the first conventional file that exists, else "".
+func GlobalTestsRef(spec *openapi3.T, specPath string) string {
+	if spec != nil && spec.Extensions != nil {
+		if v, _ := spec.Extensions[TestsExtension].(string); v != "" {
+			return v
+		}
+	}
+	dir := filepath.Dir(specPath)
+	for _, rel := range GlobalScripts {
+		if info, err := os.Stat(filepath.Join(dir, filepath.FromSlash(rel))); err == nil && !info.IsDir() {
+			return rel
+		}
+	}
+	return ""
+}
+
+// LoadGlobalTests reads the spec's global script (see GlobalTestsRef): a
+// script shared by every operation and flow. It returns the source and the
+// script's absolute path, or "" with no error when there is none.
+func LoadGlobalTests(spec *openapi3.T, specPath string) (source, path string, err error) {
+	rel := GlobalTestsRef(spec, specPath)
+	if rel == "" {
+		return "", "", nil
+	}
+	full, err := resolveTestsPath(specPath, rel)
+	if err != nil {
+		return "", "", err
+	}
+	if err := checkScriptExt(rel); err != nil {
+		return "", "", err
+	}
+	data, err := os.ReadFile(full)
+	if err != nil {
+		return "", "", fmt.Errorf("reading global script %s: %w", rel, err)
+	}
+	return string(data), full, nil
+}
