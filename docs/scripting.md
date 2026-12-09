@@ -45,6 +45,40 @@ lazyapi run api.yml --script all.js          # one script for every operation
 
 In the TUI, open the **Tests** tab and press `F5`.
 
+## Global script: shared helpers and hooks
+
+Put what every operation needs (signing, login, encoders) in one **global script** instead of importing it in each file. Point the spec's root-level `x-lazyapi-tests` at it, or create `.lazyapi/global.js` (or `.ts`):
+
+```yaml
+openapi: 3.0.0
+x-lazyapi-tests: .lazyapi/tests/global.js   # global script
+paths:
+  /topics:
+    post:
+      x-lazyapi-tests: .lazyapi/tests/createTopic.js
+```
+
+```js
+// .lazyapi/tests/global.js
+import { ed25519 } from "https://esm.sh/@noble/curves@1.9.7/ed25519.js";
+
+export const toBase64 = (bytes) => btoa(String.fromCharCode(...bytes));
+
+export async function before(req) {
+  const signature = ed25519.sign(new TextEncoder().encode(req.body), key());
+  req.headers["X-Signature"] = toBase64(signature);
+}
+
+test("answers in under a second", () => expect(response.time).toBeLessThan(1000));
+```
+
+- It runs in the same sandbox, **before** the operation's script, for every operation (with or without a script of its own), in `send`, `run`, MCP and the TUI.
+- Its exports become **globals**: `toBase64(...)` works in any operation script or flow without an import (also as `lazyapi.global.toBase64`). Built-ins (`test`, `expect`, `faker`, …) are never replaced.
+- Its `before(req)` runs first, then the operation's, each seeing the request as the previous one left it. Its `after(res)` runs after the operation's.
+- Its top-level `test()` calls count for every operation. In flows there is no response, so only its exports are used (its tests and hooks do not run).
+- Its exported functions are `{{$name}}` helpers too; the operation script's exports win.
+- `lazyapi validate spec` checks that it compiles.
+
 Besides an operationId or `"METHOD /path"`, `lazyapi.send` accepts a concrete URL: `lazyapi.send("GET " + env.get("base") + "/users/42?full=1")`. The URL is mapped to the operation it belongs to (path params and query come from it), so it gets the same checks, and the request goes to that host. URLs that are not an operation of the spec, on one of its servers, are rejected.
 
 In a data-driven run (`lazyapi run --data rows.csv`), the row's values are in `env` and `lazyapi.iteration` / `lazyapi.iterations` tell which row is running.
@@ -67,6 +101,7 @@ test("authorized", () => expect(response).toHaveStatus(200));
 
 - `req` has `method`, `url` and `path` (read-only), plus `headers`, `query`, `params` and `body`, which you can change. Change it in place or return a new object. A non-string `body` is JSON-encoded.
 - `before` can call `lazyapi.send()` and `vars.set()`, and its `console` output is kept.
+- `before` may be `async` (or return a promise): it is awaited, timers included, before the request is sent. A rejection counts as a throw.
 - The top level of the file (everything outside `before`) still runs **after** the response. To reach the export, the file is evaluated once before the request. In that pass `test()`, `console`, `vars.set()` and top-level `lazyapi.send()` calls are ignored, and errors are swallowed, because the top level normally reads `response`.
 - If `before` throws, the request is **not sent** and the failure is reported as a `script` check.
 - The request check and the request that is sent both use the request as `before` left it.
@@ -87,6 +122,7 @@ export function after(res) {
 ```
 
 - `res` is the same object as `response` (`null` in flows, which have no implicit request).
+- `after` may be `async`: it is awaited.
 - `after` has the full API: `lazyapi.send()`, `vars`, `console`, and `test()` (tests inside it count like any other).
 - When it ran, the result has a `script` check **after() ran without errors**; if it throws, that check fails with the error. Requests sent from `after` in a flow are listed as flow steps and checked against the spec like the others.
 - It does not run when the request could not be sent (nothing was created), when `before()` threw, or after a script timeout.
@@ -175,6 +211,10 @@ Add `/// <reference path="./lazyapi.d.ts" />` to the top of a script for autocom
 | `test(name, fn)` | Registers a test. It fails if `fn` throws or returns a rejected promise |
 | `expect(value)` | Assertions (see below) |
 | `console.log/info/warn/error/debug` | Captured and printed with the results |
+| `setTimeout`, `setInterval`, `setImmediate`, `clear*`, `queueMicrotask` | Timers run by the script's event loop: the script ends once no timer is left (bounded by `--script-timeout`) |
+| `atob`, `btoa`, `TextEncoder`, `TextDecoder` (UTF-8) | Base64 and text ↔ bytes |
+| `URL`, `URLSearchParams` | WHATWG-style URL parsing and query strings |
+| `crypto.getRandomValues`, `crypto.randomUUID`, `structuredClone`, `performance.now` | As in browsers. Libraries from CDNs (e.g. `@noble/curves`) that expect them work unchanged |
 
 ## Matchers
 

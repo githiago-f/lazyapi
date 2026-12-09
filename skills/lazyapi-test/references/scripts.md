@@ -1,6 +1,6 @@
 # Test script API (cheat sheet)
 
-Scripts are JavaScript or TypeScript, synchronous, one file per operation. Full definitions: MCP `script_api` or `lazyapi types`.
+Scripts are JavaScript or TypeScript, one file per operation (`async` tests and hooks are awaited). Full definitions: MCP `script_api` or `lazyapi types`.
 
 ## Globals
 
@@ -13,6 +13,7 @@ Scripts are JavaScript or TypeScript, synchronous, one file per operation. Full 
 | `lazyapi.iteration` | the data row number in data-driven runs |
 | `faker.*` | fake data: `faker.email()`, `faker.uuid()`, `faker.int(1, 9)`, `faker.firstName()`, … (also `{{$email}}`, `{{$uuid}}` … in requests; `lazyapi fake` lists them) |
 | `test(name, fn)`, `expect(value)`, `console.log` | assertions and logs (logs appear in the report) |
+| web globals | `setTimeout`, `atob`/`btoa`, `TextEncoder`/`TextDecoder`, `URL`, `URLSearchParams`, `crypto.getRandomValues`/`randomUUID`, `structuredClone` — no need to polyfill them |
 
 ## Matchers
 
@@ -22,8 +23,9 @@ Scripts are JavaScript or TypeScript, synchronous, one file per operation. Full 
 
 ```js
 // Change the request before it is sent (custom auth, signatures, computed ids).
-export function before(req) {
-  req.headers["X-Signature"] = sign(req.body);
+// May be async: it is awaited before sending.
+export async function before(req) {
+  req.headers["X-Signature"] = await sign(req.body);
 }
 
 // Runs after the tests, even when they failed: clean up what the test created.
@@ -31,6 +33,10 @@ export function after(res) {
   if (res.status === 201) lazyapi.send("deleteUser", { params: { id: res.json().id } });
 }
 ```
+
+## Global script
+
+Shared helpers and hooks go in one file: the spec's root-level `x-lazyapi-tests: .lazyapi/tests/global.js` (or `.lazyapi/global.js`). It runs before every operation's script (and gives flows its helpers): its exports become globals, its `before(req)` runs before the operation's, its `after(res)` after it, and its `test()` calls count for every operation.
 
 ## Imports
 

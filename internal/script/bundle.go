@@ -16,6 +16,12 @@ const urlNamespace = "lazyapi-url"
 // Bundle compiles source (ESM/TypeScript, with imports) into a single script
 // goja can execute.
 func Bundle(source string, opts Options) (string, error) {
+	return bundle(source, opts, moduleVar)
+}
+
+// bundle compiles source as a CommonJS module bound to the JS variable
+// module (a { exports } object created by newRuntime).
+func bundle(source string, opts Options, module string) (string, error) {
 	resolveDir := opts.ResolveDir
 	if resolveDir == "" {
 		resolveDir = "."
@@ -51,7 +57,7 @@ func Bundle(source string, opts Options) (string, error) {
 		// usually reads `response`, which does not exist yet in that phase).
 		Format:    api.FormatCommonJS,
 		Banner:    map[string]string{"js": "(function (module, exports) {"},
-		Footer:    map[string]string{"js": "})(__lazyapi_module, __lazyapi_module.exports);"},
+		Footer:    map[string]string{"js": "})(" + module + ", " + module + ".exports);"},
 		Platform:  api.PlatformNeutral,
 		Target:    api.ES2017,
 		Sourcemap: api.SourceMapInline,

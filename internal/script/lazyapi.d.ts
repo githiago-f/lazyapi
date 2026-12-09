@@ -6,15 +6,20 @@
 //   - relative files:   import { login } from "./helpers.js";
 //   - https:// modules: import { z } from "https://esm.sh/zod@3.23.8";
 // URL imports are cached and pinned in lazyapi.lock next to the spec.
-// Scripts run synchronously in a sandbox without filesystem or process access.
+// Scripts run in a sandbox without filesystem or process access. Web globals
+// are provided: setTimeout/setInterval, queueMicrotask, atob/btoa,
+// TextEncoder/TextDecoder, URL/URLSearchParams, structuredClone,
+// crypto.getRandomValues/randomUUID, performance.now. A script ends once its
+// timers ran and its async tests settled.
 //
 // An operation's test script may also export a hook that runs BEFORE the
 // request is sent, to change it (auth, signatures, generated bodies):
 //
-//   export function before(req: BeforeRequest): void | BeforeRequest {
+//   export async function before(req: BeforeRequest): Promise<void | BeforeRequest> {
 //     req.headers.Authorization = "Bearer " + lazyapi.send("login").json().token;
 //   }
 //
+// before() and after() may be async: their promises are awaited.
 // The rest of the file (top level and test() calls) runs after the response.
 //
 // A script may also export after(res), called once the tests are done, even
@@ -31,6 +36,12 @@
 // helper usable the same way, and replaces a built-in of the same name:
 //
 //   export function randomSku() { return "SKU-" + faker.int(100, 999); }  // {{$randomSku}}
+//
+// Global script: the spec's root-level x-lazyapi-tests (or .lazyapi/global.js)
+// runs before every operation's script and every flow. What it exports
+// becomes a global (and lazyapi.global), so shared helpers need no import;
+// its before() runs before the operation's, its after() after it, and its
+// test() calls count for every operation (not in flows).
 //
 // Flows (flows/*.js next to the spec) are scripts without an implicit
 // request: they call lazyapi.send() in order and assert with test(). Every
@@ -151,6 +162,8 @@ declare const lazyapi: {
    * come from the URL) and sent to that host. A URL outside the spec is an error.
    */
   send(target: string, options?: SendOptions): LazyResponse;
+  /** Exports of the spec's global script (also available as globals). */
+  readonly global: Record<string, any>;
 };
 
 /** Fake data (gofakeit). Each built-in {{$randomX}} is faker.x(): faker.email(), faker.uuid(), … */
